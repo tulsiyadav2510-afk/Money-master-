@@ -1,0 +1,113 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Money Master</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:#101010;
+ color:white;
+ font-family:Arial,sans-serif;
+ padding:22px;
+}
+header{color:#e8bd62;font-size:25px;font-weight:bold}
+.tag{color:#aaa;margin-top:8px}
+.card{
+ background:#1d1d1d;
+ border:1px solid #594622;
+ border-radius:16px;
+ padding:20px;
+ margin-top:22px;
+}
+.small{color:#aaa;font-size:13px}
+.balance{font-size:34px;color:#e8bd62;margin-top:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button{
+ background:#d6ad59;color:#171717;
+ border:0;border-radius:10px;
+ padding:13px;font-weight:bold;
+ width:100%;margin-top:12px;
+}
+input,select{
+ width:100%;padding:13px;margin-top:10px;
+ border-radius:9px;border:1px solid #555;
+ background:#292929;color:white;
+}
+</style>
+</head>
+<body>
+<header>💰 MONEY MASTER</header>
+<div class="tag">Your Money. Your Future.</div>
+
+<div class="card">
+ <div class="small">TOTAL BALANCE</div>
+ <div class="balance" id="balance">₹0</div>
+</div>
+
+<div class="grid">
+ <div class="card">
+  <div class="small">TOTAL INCOME</div>
+  <h2 id="income" style="color:#55cf91">₹0</h2>
+ </div>
+ <div class="card">
+  <div class="small">TOTAL EXPENSE</div>
+  <h2 id="expense" style="color:#e77979">₹0</h2>
+ </div>
+</div>
+
+<div class="card">
+ <h3>Add Transaction</h3>
+ <input id="amount" type="number" min="0.01" step="0.01" placeholder="Enter Amount">
+ <select id="type">
+  <option value="income">Income</option>
+  <option value="expense">Expense</option>
+ </select>
+ <input id="note" placeholder="Description">
+ <button onclick="addTransaction()">ADD TRANSACTION</button>
+ <p id="message" class="small"></p>
+</div>
+
+<div class="card">
+ <h3>Recent Transactions</h3>
+ <div id="history" class="small">No transactions yet.</div>
+</div>
+
+<script>
+let transactions=[];
+function money(n){
+ return "₹"+n.toLocaleString("en-IN",{maximumFractionDigits:2});
+}
+function addTransaction(){
+ const amount=Number(document.getElementById("amount").value);
+ const type=document.getElementById("type").value;
+ const note=document.getElementById("note").value.trim();
+ if(!Number.isFinite(amount)||amount<=0){
+  document.getElementById("message").textContent="Enter a valid amount.";
+  return;
+ }
+ transactions.unshift({amount,type,note});
+ update();
+ document.getElementById("amount").value="";
+ document.getElementById("note").value="";
+ document.getElementById("message").textContent="Transaction added!";
+}
+function update(){
+ let income=0,expense=0;
+ transactions.forEach(t=>{
+  if(t.type==="income")income+=t.amount;
+  else expense+=t.amount;
+ });
+ document.getElementById("income").textContent=money(income);
+ document.getElementById("expense").textContent=money(expense);
+ document.getElementById("balance").textContent=money(income-expense);
+ document.getElementById("history").innerHTML=transactions.map(t=>
+  `<p>${t.note.replace(/[&<>"']/g,"")} — ${t.type==="income"?"+":"-"}${money(t.amount)}</p>`
+ ).join("");
+}
+</script>
+</body>
+</html>
